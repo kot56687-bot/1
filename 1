@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>StyleStore — Информационная система магазина одежды</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+<style>
+  :root {
+    --bg:        #f5f4f0;
+    --surface:   #ffffff;
+    --surface2:  #f0ede8;
+    --border:    #e2ddd7;
+    --border2:   #ccc8c0;
+    --text:      #1a1916;
+    --text2:     #6b6760;
+    --text3:     #a09d98;
+    --accent:    #2a4d3a;
+    --accent-lt: #d6e8dc;
+    --accent-tx: #1a3326;
+    --red:       #c0392b;
+    --red-lt:    #fde8e6;
+    --red-tx:    #7a1f18;
+    --amber:     #b45309;
+    --amber-lt:  #fef3c7;
+    --amber-tx:  #78350f;
+    --blue:      #1d4ed8;
+    --blue-lt:   #dbeafe;
+    --blue-tx:   #1e3a8a;
+    --radius:    10px;
+    --radius-lg: 14px;
+    --shadow:    0 1px 3px rgba(0,0,0,0.07), 0 1px 2px rgba(0,0,0,0.05);
+    --shadow-md: 0 4px 12px rgba(0,0,0,0.10), 0 2px 4px rgba(0,0,0,0.06);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.5;
+    min-height: 100vh;
+  }
+
+  /* ── Layout ── */
+  .layout { display: flex; height: 100vh; overflow: hidden; }
+
+  /* ── Sidebar ── */
+  .sidebar {
+    width: 220px; min-width: 220px;
+    background: var(--accent);
+    display: flex; flex-direction: column;
+    padding: 0;
+    overflow-y: auto;
+  }
+
+  .sidebar-header {
+    padding: 22px 20px 18px;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+  }
+  .logo-mark {
+    display: flex; align-items: center; gap: 10px;
+  }
+  .logo-icon {
+    width: 34px; height: 34px; border-radius: 8px;
+    background: rgba(255,255,255,0.15);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; color: #fff;
+  }
+  .logo-text { font-size: 16px; font-weight: 600; color: #fff; }
+  .logo-sub { font-size: 11px; color: rgba(255,255,255,0.5); margin-top: 1px; }
+
+  .nav { padding: 12px 10px; flex: 1; }
+  .nav-section { margin-bottom: 6px; }
+  .nav-section-label {
+    font-size: 10px; font-weight: 600; letter-spacing: 0.08em;
+    color: rgba(255,255,255,0.35); text-transform: uppercase;
+    padding: 8px 10px 4px;
+  }
+  .nav-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 10px; border-radius: 8px;
+    font-size: 13px; font-weight: 500; color: rgba(255,255,255,0.65);
+    cursor: pointer; transition: all 0.15s; user-select: none;
+    margin-bottom: 2px;
+  }
+  .nav-item i { width: 16px; text-align: center; font-size: 14px; }
+  .nav-item:hover { background: rgba(255,255,255,0.1); color: #fff; }
+  .nav-item.active { background: rgba(255,255,255,0.18); color: #fff; }
+
+  /* ── Main ── */
+  .main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 24px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    gap: 16px;
+  }
+  .topbar-left { display: flex; align-items: center; gap: 12px; }
+  .page-title { font-size: 17px; font-weight: 600; color: var(--text); }
+  .page-count {
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 20px; padding: 2px 10px;
+    font-size: 12px; color: var(--text2); font-family: 'DM Mono', monospace;
+  }
+
+  .topbar-right { display: flex; align-items: center; gap: 8px; }
+  .search-wrap { position: relative; }
+  .search-wrap i {
+    position: absolute; left: 10px; top: 50%; transform: translateY(-50%);
+    color: var(--text3); font-size: 13px; pointer-events: none;
+  }
+  .search-wrap input {
+    padding: 8px 12px 8px 32px;
+    border: 1px solid var(--border); border-radius: var(--radius);
+    background: var(--surface2); font-size: 13px; color: var(--text);
+    font-family: inherit; width: 220px;
+    transition: border-color 0.15s, background 0.15s;
+    outline: none;
+  }
+  .search-wrap input:focus { border-color: var(--accent); background: var(--surface); }
+
+  .btn-primary {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 8px 16px; border-radius: var(--radius);
+    background: var(--accent); color: #fff;
+    font-size: 13px; font-weight: 600; font-family: inherit;
+    border: none; cursor: pointer; transition: opacity 0.15s;
+  }
+  .btn-primary:hover { opacity: 0.88; }
+  .btn-primary i { font-size: 13px; }
+
+  /* ── Content ── */
+  .content { flex: 1; overflow-y: auto; padding: 24px; }
+
+  .stats-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 12px; margin-bottom: 20px;
+  }
+  .stat-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius-lg); padding: 16px 18px;
+    box-shadow: var(--shadow);
+  }
+  .stat-card-top {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .stat-card-label { font-size: 12px; color: var(--text2); font-weight: 500; }
+  .stat-card-icon {
+    width: 32px; height: 32px; border-radius: 8px;
+    background: var(--accent-lt); color: var(--accent-tx);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px;
+  }
+  .stat-card-value { font-size: 24px; font-weight: 600; color: var(--text); }
+  .stat-card-sub { font-size: 11px; color: var(--text3); margin-top: 2px; }
+
+  /* ── Table card ── */
+  .table-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius-lg); overflow: hidden;
+    box-shadow: var(--shadow);
+  }
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; min-width: 600px; }
+  thead { background: var(--surface2); }
+  th {
+    padding: 10px 14px; text-align: left;
+    font-size: 11px; font-weight: 600; color: var(--text2);
+    letter-spacing: 0.04em; text-transform: uppercase;
+    border-bottom: 1px solid var(--border); white-space: nowrap;
+  }
+  td { padding: 11px 14px; border-bottom: 1px solid var(--border); color: var(--text); vertical-align: middle; }
+  tr:last-child td { border-bottom: none; }
+  tbody tr:hover td { background: var(--bg); }
+
+  .td-actions { display: flex; gap: 4px; }
+  .btn-icon {
+    width: 30px; height: 30px; border-radius: 7px;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; border: 1px solid transparent;
+    color: var(--text3); font-size: 13px; background: transparent;
+    transition: all 0.12s; font-family: inherit;
+  }
+  .btn-icon:hover { background: var(--surface2); border-color: var(--border); color: var(--text); }
+  .btn-icon.danger:hover { background: var(--red-lt); border-color: #f5c6c3; color: var(--red); }
+
+  /* ── Badges ── */
+  .badge {
+    display: inline-flex; align-items: center;
+    padding: 3px 9px; border-radius: 20px;
+    font-size: 11px; font-weight: 600;
+  }
+  .badge-success { background: var(--accent-lt); color: var(--accent-tx); }
+  .badge-danger  { background: var(--red-lt);    color: var(--red-tx); }
+  .badge-warning { background: var(--amber-lt);  color: var(--amber-tx); }
+  .badge-info    { background: var(--blue-lt);   color: var(--blue-tx); }
+
+  .qty-low  { color: var(--red);   font-weight: 600; }
+  .qty-mid  { color: var(--amber); font-weight: 600; }
+  .qty-ok   { color: var(--text);  font-weight: 500; }
+
+  .price-cell { font-family: 'DM Mono', monospace; font-size: 13px; }
+
+  .empty-state {
+    text-align: center; padding: 60px 20px;
+    color: var(--text3);
+  }
+  .empty-state i { font-size: 36px; display: block; margin-bottom: 10px; }
+  .empty-state p { font-size: 14px; }
+
+  /* ── Modal overlay ── */
+  .overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(10,10,8,0.45);
+    z-index: 200; align-items: center; justify-content: center;
+    backdrop-filter: blur(2px);
+  }
+  .overlay.open { display: flex; }
+
+  .modal {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius-lg); width: 460px; max-width: 96vw;
+    box-shadow: var(--shadow-md); animation: slideUp 0.18s ease;
+  }
+  @keyframes slideUp {
+    from { transform: translateY(12px); opacity: 0; }
+    to   { transform: translateY(0);    opacity: 1; }
+  }
+  .modal-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 18px 20px 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .modal-title { font-size: 15px; font-weight: 600; }
+  .modal-close {
+    width: 30px; height: 30px; border-radius: 7px;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; border: 1px solid var(--border);
+    background: transparent; color: var(--text2); font-size: 14px;
+    transition: all 0.12s;
+  }
+  .modal-close:hover { background: var(--red-lt); border-color: #f5c6c3; color: var(--red); }
+
+  .modal-body { padding: 20px; }
+
+  .form-group { margin-bottom: 14px; }
+  .form-group label {
+    display: block; font-size: 12px; font-weight: 600;
+    color: var(--text2); margin-bottom: 5px; letter-spacing: 0.02em;
+  }
+  .form-group input,
+  .form-group select,
+  .form-group textarea {
+    width: 100%; padding: 8px 11px;
+    border: 1px solid var(--border); border-radius: var(--radius);
+    background: var(--surface2); color: var(--text);
+    font-size: 13px; font-family: inherit;
+    outline: none; transition: border-color 0.15s, background 0.15s;
+  }
+  .form-group input:focus,
+  .form-group select:focus,
+  .form-group textarea:focus {
+    border-color: var(--accent); background: var(--surface);
+    box-shadow: 0 0 0 3px rgba(42,77,58,0.10);
+  }
+  .form-group textarea { height: 72px; resize: vertical; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  .modal-footer {
+    display: flex; justify-content: flex-end; gap: 8px;
+    padding: 14px 20px;
+    border-top: 1px solid var(--border);
+    background: var(--surface2); border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+  }
+  .btn-cancel {
+    padding: 8px 16px; border-radius: var(--radius);
+    border: 1px solid var(--border); background: var(--surface);
+    font-size: 13px; font-weight: 500; font-family: inherit;
+    color: var(--text2); cursor: pointer; transition: all 0.12s;
+  }
+  .btn-cancel:hover { border-color: var(--border2); color: var(--text); }
+  .btn-save {
+    padding: 8px 20px; border-radius: var(--radius);
+    background: var(--accent); color: #fff;
+    border: none; font-size: 13px; font-weight: 600; font-family: inherit;
+    cursor: pointer; transition: opacity 0.15s;
+  }
+  .btn-save:hover { opacity: 0.88; }
+
+  /* ── Confirm modal ── */
+  .confirm-modal {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius-lg); width: 360px; max-width: 96vw;
+    padding: 24px; box-shadow: var(--shadow-md);
+    animation: slideUp 0.18s ease;
+  }
+  .confirm-icon {
+    width: 48px; height: 48px; border-radius: 50%;
+    background: var(--red-lt); display: flex; align-items: center;
+    justify-content: center; margin-bottom: 14px;
+    font-size: 20px; color: var(--red);
+  }
+  .confirm-title { font-size: 16px; font-weight: 600; margin-bottom: 6px; }
+  .confirm-body { font-size: 13px; color: var(--text2); line-height: 1.6; }
+  .confirm-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; }
+  .btn-delete {
+    padding: 8px 18px; border-radius: var(--radius);
+    background: var(--red); color: #fff;
+    border: none; font-size: 13px; font-weight: 600; font-family: inherit;
+    cursor: pointer; transition: opacity 0.15s;
+  }
+  .btn-delete:hover { opacity: 0.85; }
+
+  /* ── Toast ── */
+  .toast-wrap {
+    position: fixed; bottom: 24px; right: 24px; z-index: 999;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .toast {
+    background: var(--text); color: #fff;
+    padding: 10px 16px; border-radius: var(--radius);
+    font-size: 13px; font-weight: 500;
+    display: flex; align-items: center; gap: 8px;
+    box-shadow: var(--shadow-md);
+    animation: fadeIn 0.2s ease;
+  }
+  .toast.success { background: var(--accent); }
+  .toast.error   { background: var(--red); }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+</style>
+</head>
+<body>
+
+<div class="layout">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="logo-mark">
+        <div class="logo-icon"><i class="fa-solid fa-shirt"></i></div>
+        <div>
+          <div class="logo-text">StyleStore</div>
+          <div class="logo-sub">Управление магазином</div>
+        </div>
+      </div>
+    </div>
+
+    <nav class="nav">
+      <div class="nav-section">
+        <div class="nav-section-label">Каталог</div>
+        <div class="nav-item active" data-sec="products" onclick="switchSection('products')">
+          <i class="fa-solid fa-tags"></i> Товары
+        </div>
+        <div class="nav-item" data-sec="categories" onclick="switchSection('categories')">
+          <i class="fa-solid fa-layer-group"></i> Категории
+        </div>
+        <div class="nav-item" data-sec="brands" onclick="switchSection('brands')">
+          <i class="fa-solid fa-certificate"></i> Бренды
+        </div>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-label">Продажи</div>
+        <div class="nav-item" data-sec="customers" onclick="switchSection('customers')">
+          <i class="fa-solid fa-users"></i> Клиенты
+        </div>
+        <div class="nav-item" data-sec="orders" onclick="switchSection('orders')">
+          <i class="fa-solid fa-bag-shopping"></i> Заказы
+        </div>
+        <div class="nav-item" data-sec="payments" onclick="switchSection('payments')">
+          <i class="fa-solid fa-credit-card"></i> Платежи
+        </div>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-label">Склад</div>
+        <div class="nav-item" data-sec="stock" onclick="switchSection('stock')">
+          <i class="fa-solid fa-warehouse"></i> Остатки
+        </div>
+        <div class="nav-item" data-sec="suppliers" onclick="switchSection('suppliers')">
+          <i class="fa-solid fa-truck"></i> Поставщики
+        </div>
+        <div class="nav-item" data-sec="warehouses" onclick="switchSection('warehouses')">
+          <i class="fa-solid fa-building"></i> Склады
+        </div>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-label">Персонал</div>
+        <div class="nav-item" data-sec="employees" onclick="switchSection('employees')">
+          <i class="fa-solid fa-id-badge"></i> Сотрудники
+        </div>
+        <div class="nav-item" data-sec="discounts" onclick="switchSection('discounts')">
+          <i class="fa-solid fa-percent"></i> Скидки
+        </div>
+      </div>
+    </nav>
+  </aside>
+
+  <!-- Main -->
+  <div class="main">
+    <div class="topbar">
+      <div class="topbar-left">
+        <div class="page-title" id="page-title">Товары</div>
+        <div class="page-count" id="page-count">0 записей</div>
+      </div>
+      <div class="topbar-right">
+        <div class="search-wrap">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input type="text" id="search-input" placeholder="Поиск..." oninput="filterTable()" />
+        </div>
+        <button class="btn-primary" onclick="openAddModal()">
+          <i class="fa-solid fa-plus"></i> Добавить
+        </button>
+      </div>
+    </div>
+
+    <div class="content">
+      <div class="stats-grid" id="stats-grid"></div>
+      <div class="table-card">
+        <div class="table-wrap">
+          <div id="table-container"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Form Modal -->
+<div class="overlay" id="form-overlay">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modal-title">Добавить запись</div>
+      <button class="modal-close" onclick="closeModal()"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeModal()">Отмена</button>
+      <button class="btn-save" onclick="submitForm()">Сохранить</button>
+    </div>
+  </div>
+</div>
+
+<!-- Confirm Delete Modal -->
+<div class="overlay" id="confirm-overlay">
+  <div class="confirm-modal">
+    <div class="confirm-icon"><i class="fa-solid fa-trash-can"></i></div>
+    <div class="confirm-title">Удалить запись?</div>
+    <div class="confirm-body" id="confirm-body">Это действие нельзя отменить.</div>
+    <div class="confirm-actions">
+      <button class="btn-cancel" onclick="closeConfirm()">Отмена</button>
+      <button class="btn-delete" onclick="confirmDelete()">Удалить</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toasts -->
+<div class="toast-wrap" id="toast-wrap"></div>
+
+<script>
+// ── Data store ──────────────────────────────────────────
+const db = {
+  products: [
+    {id:1,name:'Футболка Nike',description:'Хлопковая футболка',category:'Футболки',brand:'Nike',size:'M',color:'Белый',season:'лето',price:1990,status:'в наличии'},
+    {id:2,name:'Джинсы Levis 501',description:'Классические джинсы',category:'Джинсы',brand:'Levis',size:'32',color:'Синий',season:'демисезон',price:5990,status:'в наличии'},
+    {id:3,name:'Куртка Adidas',description:'Спортивная куртка',category:'Куртки',brand:'Adidas',size:'L',color:'Чёрный',season:'зима',price:8990,status:'в наличии'},
+    {id:4,name:'Кроссовки Zara',description:'Кожаные кроссовки',category:'Обувь',brand:'Zara',size:'42',color:'Белый',season:'лето',price:4490,status:'нет в наличии'},
+    {id:5,name:'Свитер Nike',description:'Флисовый свитер',category:'Футболки',brand:'Nike',size:'XL',color:'Серый',season:'зима',price:3290,status:'в наличии'},
+  ],
+  categories: [
+    {id:1,name:'Футболки',description:'Повседневная верхняя одежда'},
+    {id:2,name:'Джинсы',description:'Джинсовые брюки'},
+    {id:3,name:'Куртки',description:'Верхняя одежда'},
+    {id:4,name:'Обувь',description:'Мужская и женская обувь'},
+  ],
+  brands: [
+    {id:1,name:'Nike',country:'США',description:'Спортивная одежда и обувь'},
+    {id:2,name:'Adidas',country:'Германия',description:'Мировой спортивный бренд'},
+    {id:3,name:'Zara',country:'Испания',description:'Модная повседневная одежда'},
+    {id:4,name:'Levis',country:'США',description:'Классические джинсы'},
+  ],
+  customers: [
+    {id:1,first_name:'Анна',last_name:'Смирнова',phone:'+79001112233',email:'anna@mail.ru',reg_date:'2024-01-15',status:'постоянный'},
+    {id:2,first_name:'Иван',last_name:'Кузнецов',phone:'+79002223344',email:'ivan@mail.ru',reg_date:'2024-02-10',status:'обычный'},
+    {id:3,first_name:'Мария',last_name:'Иванова',phone:'+79003334455',email:'maria@mail.ru',reg_date:'2024-03-05',status:'постоянный'},
+  ],
+  orders: [
+    {id:1,customer:'Анна Смирнова',order_date:'2024-04-10',status:'оплачен',total:7980},
+    {id:2,customer:'Иван Кузнецов',order_date:'2024-04-12',status:'новый',total:5990},
+    {id:3,customer:'Мария Иванова',order_date:'2024-04-14',status:'доставлен',total:13480},
+    {id:4,customer:'Анна Смирнова',order_date:'2024-04-20',status:'отменён',total:4490},
+  ],
+  payments: [
+    {id:1,order_id:1,method:'карта',amount:7980,status:'оплачен',date:'2024-04-10'},
+    {id:2,order_id:2,method:'наличные',amount:5990,status:'ожидание',date:'2024-04-12'},
+    {id:3,order_id:3,method:'карта',amount:13480,status:'оплачен',date:'2024-04-14'},
+  ],
+  stock: [
+    {id:1,product:'Футболка Nike',warehouse:'Основной склад',quantity:45,last_update:'2024-04-01'},
+    {id:2,product:'Джинсы Levis 501',warehouse:'Основной склад',quantity:18,last_update:'2024-04-01'},
+    {id:3,product:'Куртка Adidas',warehouse:'Региональный склад',quantity:9,last_update:'2024-04-02'},
+    {id:4,product:'Кроссовки Zara',warehouse:'Основной склад',quantity:0,last_update:'2024-04-03'},
+  ],
+  suppliers: [
+    {id:1,name:'ООО СпортПоставка',contact:'Сидоров А.А.',phone:'+79004445566',email:'sport@supply.ru',address:'г. Москва'},
+    {id:2,name:'Fashion Group',contact:'Крылова Е.В.',phone:'+79005556677',email:'fashion@supply.ru',address:'г. Санкт-Петербург'},
+  ],
+  warehouses: [
+    {id:1,name:'Основной склад',address:'г. Москва, ул. Ленина 10',responsible:'Иванов И.И.',phone:'+79990001122'},
+    {id:2,name:'Региональный склад',address:'г. Санкт-Петербург, Невский 25',responsible:'Петров П.П.',phone:'+79990002233'},
+  ],
+  employees: [
+    {id:1,first_name:'Дмитрий',last_name:'Соколов',position:'Продавец',phone:'+79010001122',hire_date:'2023-01-10'},
+    {id:2,first_name:'Елена',last_name:'Морозова',position:'Менеджер',phone:'+79020002233',hire_date:'2022-06-15'},
+    {id:3,first_name:'Алексей',last_name:'Волков',position:'Кладовщик',phone:'+79030003344',hire_date:'2023-03-20'},
+  ],
+  discounts: [
+    {id:1,name:'Летняя распродажа',type:'процент',value:15,start:'2024-06-01',end:'2024-08-31'},
+    {id:2,name:'Постоянный клиент',type:'процент',value:10,start:'2024-01-01',end:'2024-12-31'},
+    {id:3,name:'Скидка 500р',type:'фиксированная',value:500,start:'2024-04-01',end:'2024-04-30'},
+  ],
+};
+
+// ── Section config ──────────────────────────────────────
+const sections = {
+  products: {
+    title: 'Товары',
+    heads: ['#','Название','Категория','Бренд','Размер','Цвет','Сезон','Цена','Статус'],
+    cols:  ['id','name','category','brand','size','color','season','price','status'],
+    badgeCol: 'status',
+    badgeMap: {'в наличии':'success','нет в наличии':'danger','архив':'warning'},
+    priceCol: 'price',
+    stats() {
+      const d = db.products;
+      return [
+        {label:'Всего товаров',  icon:'fa-tags',         value: d.length},
+        {label:'В наличии',      icon:'fa-check-circle', value: d.filter(x=>x.status==='в наличии').length},
+        {label:'Средняя цена',   icon:'fa-ruble-sign',   value: d.length ? Math.round(d.reduce((s,x)=>s+x.price,0)/d.length).toLocaleString('ru')+'₽' : '—'},
+        {label:'Нет в наличии',  icon:'fa-circle-xmark', value: d.filter(x=>x.status==='нет в наличии').length},
+      ];
+    },
+    form() {
+      return `
+      <div class="form-group"><label>Название</label><input type="text" id="f-name" placeholder="Название товара"></div>
+      <div class="form-group"><label>Описание</label><textarea id="f-description" placeholder="Описание..."></textarea></div>
+      <div class="form-row">
+        <div class="form-group"><label>Категория</label><select id="f-category">${db.categories.map(c=>`<option>${c.name}</option>`).join('')}</select></div>
+        <div class="form-group"><label>Бренд</label><select id="f-brand">${db.brands.map(b=>`<option>${b.name}</option>`).join('')}</select></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Размер</label><input type="text" id="f-size" placeholder="M, L, 42..."></div>
+        <div class="form-group"><label>Цвет</label><input type="text" id="f-color" placeholder="Цвет"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Сезон</label><select id="f-season"><option>лето</option><option>зима</option><option>демисезон</option></select></div>
+        <div class="form-group"><label>Цена (₽)</label><input type="number" id="f-price" min="0" placeholder="0"></div>
+      </div>
+      <div class="form-group"><label>Статус</label><select id="f-status"><option>в наличии</option><option>нет в наличии</option><option>архив</option></select></div>`;
+    },
+    getValues: () => ({name:v('f-name'),description:v('f-description'),category:v('f-category'),brand:v('f-brand'),size:v('f-size'),color:v('f-color'),season:v('f-season'),price:+v('f-price'),status:v('f-status')}),
+    fillForm(r) { s('f-name',r.name);s('f-description',r.description);s('f-category',r.category);s('f-brand',r.brand);s('f-size',r.size);s('f-color',r.color);s('f-season',r.season);s('f-price',r.price);s('f-status',r.status); },
+  },
+
+  categories: {
+    title: 'Категории',
+    heads: ['#','Название','Описание'],
+    cols:  ['id','name','description'],
+    stats() {
+      return [
+        {label:'Всего категорий', icon:'fa-layer-group', value: db.categories.length},
+        {label:'Товаров',         icon:'fa-tags',        value: db.products.length},
+        {label:'Брендов',         icon:'fa-certificate', value: db.brands.length},
+        {label:'В наличии',       icon:'fa-check',       value: db.products.filter(x=>x.status==='в наличии').length},
+      ];
+    },
+    form: () => `
+      <div class="form-group"><label>Название</label><input type="text" id="f-name" placeholder="Название категории"></div>
+      <div class="form-group"><label>Описание</label><textarea id="f-description" placeholder="Описание..."></textarea></div>`,
+    getValues: () => ({name:v('f-name'),description:v('f-description')}),
+    fillForm(r) { s('f-name',r.name);s('f-description',r.description); },
+  },
+
+  brands: {
+    title: 'Бренды',
+    heads: ['#','Название','Страна','Описание'],
+    cols:  ['id','name','country','description'],
+    stats() {
+      return [
+        {label:'Всего брендов', icon:'fa-certificate',  value: db.brands.length},
+        {label:'Стран',         icon:'fa-globe',         value: new Set(db.brands.map(b=>b.country)).size},
+        {label:'Товаров',       icon:'fa-tags',          value: db.products.length},
+        {label:'Категорий',     icon:'fa-layer-group',   value: db.categories.length},
+      ];
+    },
+    form: () => `
+      <div class="form-group"><label>Название бренда</label><input type="text" id="f-name" placeholder="Nike, Adidas..."></div>
+      <div class="form-group"><label>Страна</label><input type="text" id="f-country" placeholder="Страна производитель"></div>
+      <div class="form-group"><label>Описание</label><textarea id="f-description" placeholder="Описание бренда..."></textarea></div>`,
+    getValues: () => ({name:v('f-name'),country:v('f-country'),description:v('f-description')}),
+    fillForm(r) { s('f-name',r.name);s('f-country',r.country);s('f-description',r.description); },
+  },
+
+  customers: {
+    title: 'Клиенты',
+    heads: ['#','Имя','Фамилия','Телефон','Email','Дата рег.','Статус'],
+    cols:  ['id','first_name','last_name','phone','email','reg_date','status'],
+    badgeCol: 'status',
+    badgeMap: {'постоянный':'success','обычный':'info'},
+    stats() {
+      const d = db.customers;
+      return [
+        {label:'Всего клиентов', icon:'fa-users',        value: d.length},
+        {label:'Постоянных',     icon:'fa-star',         value: d.filter(x=>x.status==='постоянный').length},
+        {label:'Заказов',        icon:'fa-bag-shopping', value: db.orders.length},
+        {label:'Выручка',        icon:'fa-ruble-sign',   value: db.orders.reduce((s,o)=>s+o.total,0).toLocaleString('ru')+'₽'},
+      ];
+    },
+    form: () => `
+      <div class="form-row">
+        <div class="form-group"><label>Имя</label><input type="text" id="f-first_name" placeholder="Имя"></div>
+        <div class="form-group"><label>Фамилия</label><input type="text" id="f-last_name" placeholder="Фамилия"></div>
+      </div>
+      <div class="form-group"><label>Телефон</label><input type="text" id="f-phone" placeholder="+7..."></div>
+      <div class="form-group"><label>Email</label><input type="email" id="f-email" placeholder="email@example.ru"></div>
+      <div class="form-row">
+        <div class="form-group"><label>Дата регистрации</label><input type="date" id="f-reg_date"></div>
+        <div class="form-group"><label>Статус</label><select id="f-status"><option>обычный</option><option>постоянный</option></select></div>
+      </div>`,
+    getValues: () => ({first_name:v('f-first_name'),last_name:v('f-last_name'),phone:v('f-phone'),email:v('f-email'),reg_date:v('f-reg_date'),status:v('f-status')}),
+    fillForm(r) { s('f-first_name',r.first_name);s('f-last_name',r.last_name);s('f-phone',r.phone);s('f-email',r.email);s('f-reg_date',r.reg_date);s('f-status',r.status); },
+  },
+
+  orders: {
+    title: 'Заказы',
+    heads: ['#','Клиент','Дата','Статус','Сумма'],
+    cols:  ['id','customer','order_date','status','total'],
+    badgeCol: 'status',
+    badgeMap: {'оплачен':'success','новый':'info','доставлен':'warning','отменён':'danger'},
+    priceCol: 'total',
+    stats() {
+      const d = db.orders;
+      return [
+        {label:'Всего заказов',  icon:'fa-bag-shopping',  value: d.length},
+        {label:'Оплачено',       icon:'fa-circle-check',  value: d.filter(x=>x.status==='оплачен').length},
+        {label:'В обработке',    icon:'fa-clock',         value: d.filter(x=>x.status==='новый').length},
+        {label:'Выручка',        icon:'fa-ruble-sign',    value: d.filter(x=>x.status==='оплачен').reduce((s,o)=>s+o.total,0).toLocaleString('ru')+'₽'},
+      ];
+    },
+    form() {
+      return `
+      <div class="form-group"><label>Клиент</label><select id="f-customer">${db.customers.map(c=>`<option>${c.first_name} ${c.last_name}</option>`).join('')}</select></div>
+      <div class="form-row">
+        <div class="form-group"><label>Дата заказа</label><input type="date" id="f-order_date"></div>
+        <div class="form-group"><label>Статус</label><select id="f-status"><option>новый</option><option>оплачен</option><option>доставлен</option><option>отменён</option></select></div>
+      </div>
+      <div class="form-group"><label>Сумма (₽)</label><input type="number" id="f-total" min="0" placeholder="0"></div>`;
+    },
+    getValues: () => ({customer:v('f-customer'),order_date:v('f-order_date'),status:v('f-status'),total:+v('f-total')}),
+    fillForm(r) { s('f-customer',r.customer);s('f-order_date',r.order_date);s('f-status',r.status);s('f-total',r.total); },
+  },
+
+  payments: {
+    title: 'Платежи',
+    heads: ['#','Заказ #','Метод','Сумма','Статус','Дата'],
+    cols:  ['id','order_id','method','amount','status','date'],
+    badgeCol: 'status',
+    badgeMap: {'оплачен':'success','ожидание':'warning','отменён':'danger'},
+    priceCol: 'amount',
+    stats() {
+      const d = db.payments;
+      const paid = d.filter(x=>x.status==='оплачен');
+      return [
+        {label:'Платежей',    icon:'fa-credit-card',  value: d.length},
+        {label:'Оплачено',    icon:'fa-check',        value: paid.length},
+        {label:'Выручка',     icon:'fa-ruble-sign',   value: paid.reduce((s,x)=>s+x.amount,0).toLocaleString('ru')+'₽'},
+        {label:'Ожидание',    icon:'fa-clock',        value: d.filter(x=>x.status==='ожидание').length},
+      ];
+    },
+    form: () => `
+      <div class="form-group"><label>Номер заказа</label><input type="number" id="f-order_id" min="1" placeholder="ID заказа"></div>
+      <div class="form-row">
+        <div class="form-group"><label>Метод оплаты</label><select id="f-method"><option>карта</option><option>наличные</option><option>онлайн</option></select></div>
+        <div class="form-group"><label>Сумма (₽)</label><input type="number" id="f-amount" min="0" placeholder="0"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Статус</label><select id="f-status"><option>ожидание</option><option>оплачен</option><option>отменён</option></select></div>
+        <div class="form-group"><label>Дата</label><input type="date" id="f-date"></div>
+      </div>`,
+    getValues: () => ({order_id:+v('f-order_id'),method:v('f-method'),amount:+v('f-amount'),status:v('f-status'),date:v('f-date')}),
+    fillForm(r) { s('f-order_id',r.order_id);s('f-method',r.method);s('f-amount',r.amount);s('f-status',r.status);s('f-date',r.date); },
+  },
+
+  stock: {
+    title: 'Остатки на складе',
+    heads: ['#','Товар','Склад','Кол-во','Обновлено'],
+    cols:  ['id','product','warehouse','quantity','last_update'],
+    stats() {
+      const d = db.stock;
+      return [
+        {label:'Позиций',       icon:'fa-boxes-stacked', value: d.length},
+        {label:'Всего единиц',  icon:'fa-cubes',         value: d.reduce((s,x)=>s+x.quantity,0)},
+        {label:'Нет на складе', icon:'fa-triangle-exclamation', value: d.filter(x=>x.quantity===0).length},
+        {label:'Складов',       icon:'fa-warehouse',     value: new Set(d.map(x=>x.warehouse)).size},
+      ];
+    },
+    form() {
+      return `
+      <div class="form-group"><label>Товар</label><select id="f-product">${db.products.map(p=>`<option>${p.name}</option>`).join('')}</select></div>
+      <div class="form-group"><label>Склад</label><select id="f-warehouse">${db.warehouses.map(w=>`<option>${w.name}</option>`).join('')}</select></div>
+      <div class="form-row">
+        <div class="form-group"><label>Количество</label><input type="number" id="f-quantity" min="0" placeholder="0"></div>
+        <div class="form-group"><label>Дата обновления</label><input type="date" id="f-last_update"></div>
+      </div>`;
+    },
+    getValues: () => ({product:v('f-product'),warehouse:v('f-warehouse'),quantity:+v('f-quantity'),last_update:v('f-last_update')}),
+    fillForm(r) { s('f-product',r.product);s('f-warehouse',r.warehouse);s('f-quantity',r.quantity);s('f-last_update',r.last_update); },
+  },
+
+  suppliers: {
+    title: 'Поставщики',
+    heads: ['#','Название','Контакт','Телефон','Email','Адрес'],
+    cols:  ['id','name','contact','phone','email','address'],
+    stats() {
+      return [
+        {label:'Поставщиков', icon:'fa-truck',       value: db.suppliers.length},
+        {label:'Городов',     icon:'fa-map-pin',     value: new Set(db.suppliers.map(s=>s.address)).size},
+        {label:'Товаров',     icon:'fa-tags',        value: db.products.length},
+        {label:'Складов',     icon:'fa-warehouse',   value: db.warehouses.length},
+      ];
+    },
+    form: () => `
+      <div class="form-group"><label>Название компании</label><input type="text" id="f-name" placeholder="ООО..."></div>
+      <div class="form-row">
+        <div class="form-group"><label>Контактное лицо</label><input type="text" id="f-contact" placeholder="Фамилия И.О."></div>
+        <div class="form-group"><label>Телефон</label><input type="text" id="f-phone" placeholder="+7..."></div>
+      </div>
+      <div class="form-group"><label>Email</label><input type="email" id="f-email" placeholder="email@company.ru"></div>
+      <div class="form-group"><label>Адрес</label><input type="text" id="f-address" placeholder="г. Город, ул. Улица..."></div>`,
+    getValues: () => ({name:v('f-name'),contact:v('f-contact'),phone:v('f-phone'),email:v('f-email'),address:v('f-address')}),
+    fillForm(r) { s('f-name',r.name);s('f-contact',r.contact);s('f-phone',r.phone);s('f-email',r.email);s('f-address',r.address); },
+  },
+
+  warehouses: {
+    title: 'Склады',
+    heads: ['#','Название','Адрес','Ответственный','Телефон'],
+    cols:  ['id','name','address','responsible','phone'],
+    stats() {
+      return [
+        {label:'Складов',    icon:'fa-building',  value: db.warehouses.length},
+        {label:'Позиций',    icon:'fa-cubes',     value: db.stock.length},
+        {label:'Единиц',     icon:'fa-boxes-stacked', value: db.stock.reduce((s,x)=>s+x.quantity,0)},
+        {label:'Поставщиков',icon:'fa-truck',     value: db.suppliers.length},
+      ];
+    },
+    form: () => `
+      <div class="form-group"><label>Название склада</label><input type="text" id="f-name" placeholder="Название..."></div>
+      <div class="form-group"><label>Адрес</label><input type="text" id="f-address" placeholder="г. Город, ул. Улица..."></div>
+      <div class="form-row">
+        <div class="form-group"><label>Ответственный</label><input type="text" id="f-responsible" placeholder="Фамилия И.О."></div>
+        <div class="form-group"><label>Телефон</label><input type="text" id="f-phone" placeholder="+7..."></div>
+      </div>`,
+    getValues: () => ({name:v('f-name'),address:v('f-address'),responsible:v('f-responsible'),phone:v('f-phone')}),
+    fillForm(r) { s('f-name',r.name);s('f-address',r.address);s('f-responsible',r.responsible);s('f-phone',r.phone); },
+  },
+
+  employees: {
+    title: 'Сотрудники',
+    heads: ['#','Имя','Фамилия','Должность','Телефон','Дата найма'],
+    cols:  ['id','first_name','last_name','position','phone','hire_date'],
+    stats() {
+      const d = db.employees;
+      return [
+        {label:'Сотрудников', icon:'fa-id-badge',   value: d.length},
+        {label:'Должностей',  icon:'fa-briefcase',  value: new Set(d.map(e=>e.position)).size},
+        {label:'Клиентов',    icon:'fa-users',      value: db.customers.length},
+        {label:'Заказов',     icon:'fa-bag-shopping', value: db.orders.length},
+      ];
+    },
+    form: () => `
+      <div class="form-row">
+        <div class="form-group"><label>Имя</label><input type="text" id="f-first_name" placeholder="Имя"></div>
+        <div class="form-group"><label>Фамилия</label><input type="text" id="f-last_name" placeholder="Фамилия"></div>
+      </div>
+      <div class="form-group"><label>Должность</label><select id="f-position"><option>Продавец</option><option>Менеджер</option><option>Кладовщик</option><option>Директор</option><option>Бухгалтер</option></select></div>
+      <div class="form-row">
+        <div class="form-group"><label>Телефон</label><input type="text" id="f-phone" placeholder="+7..."></div>
+        <div class="form-group"><label>Дата найма</label><input type="date" id="f-hire_date"></div>
+      </div>`,
+    getValues: () => ({first_name:v('f-first_name'),last_name:v('f-last_name'),position:v('f-position'),phone:v('f-phone'),hire_date:v('f-hire_date')}),
+    fillForm(r) { s('f-first_name',r.first_name);s('f-last_name',r.last_name);s('f-position',r.position);s('f-phone',r.phone);s('f-hire_date',r.hire_date); },
+  },
+
+  discounts: {
+    title: 'Скидки',
+    heads: ['#','Название','Тип','Значение','Начало','Конец'],
+    cols:  ['id','name','type','value','start','end'],
+    stats() {
+      const today = new Date().toISOString().slice(0,10);
+      const active = db.discounts.filter(x=>x.start<=today && x.end>=today);
+      return [
+        {label:'Всего скидок', icon:'fa-percent',  value: db.discounts.length},
+        {label:'Активных',     icon:'fa-fire',     value: active.length},
+        {label:'Процентных',   icon:'fa-percent',  value: db.discounts.filter(x=>x.type==='процент').length},
+        {label:'Фикс. скидок', icon:'fa-ruble-sign', value: db.discounts.filter(x=>x.type==='фиксированная').length},
+      ];
+    },
+    form: () => `
+      <div class="form-group"><label>Название</label><input type="text" id="f-name" placeholder="Название акции..."></div>
+      <div class="form-row">
+        <div class="form-group"><label>Тип скидки</label><select id="f-type"><option>процент</option><option>фиксированная</option></select></div>
+        <div class="form-group"><label>Значение</label><input type="number" id="f-value" min="0" placeholder="0"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Начало</label><input type="date" id="f-start"></div>
+        <div class="form-group"><label>Конец</label><input type="date" id="f-end"></div>
+      </div>`,
+    getValues: () => ({name:v('f-name'),type:v('f-type'),value:+v('f-value'),start:v('f-start'),end:v('f-end')}),
+    fillForm(r) { s('f-name',r.name);s('f-type',r.type);s('f-value',r.value);s('f-start',r.start);s('f-end',r.end); },
+  },
+};
+
+// ── Helpers ──────────────────────────────────────────────
+const v  = id => document.getElementById(id)?.value ?? '';
+const s  = (id, val) => { const el = document.getElementById(id); if(el) el.value = val ?? ''; };
+const $  = id => document.getElementById(id);
+
+let currentSection = 'products';
+let editingId = null;
+let deletingId = null;
+
+// ── Render ───────────────────────────────────────────────
+function renderStats() {
+  const cfg = sections[currentSection];
+  const stats = cfg.stats();
+  $('stats-grid').innerHTML = stats.map(st => `
+    <div class="stat-card">
+      <div class="stat-card-top">
+        <div class="stat-card-label">${st.label}</div>
+        <div class="stat-card-icon"><i class="fa-solid ${st.icon}"></i></div>
+      </div>
+      <div class="stat-card-value">${st.value}</div>
+    </div>`).join('');
+}
+
+function renderTable(rows) {
+  const cfg = sections[currentSection];
+  const allRows = rows !== undefined ? rows : db[currentSection];
+  $('page-count').textContent = allRows.length + ' ' + pluralize(allRows.length, 'запись','записи','записей');
+
+  if (!allRows.length) {
+    $('table-container').innerHTML = `<div class="empty-state"><i class="fa-solid fa-inbox"></i><p>Нет данных. Добавьте первую запись.</p></div>`;
+    return;
+  }
+
+  const thead = `<thead><tr>${cfg.heads.map(h=>`<th>${h}</th>`).join('')}<th style="width:80px">Действия</th></tr></thead>`;
+
+  const tbody = `<tbody>${allRows.map(row => {
+    const cells = cfg.cols.map(col => {
+      const val = row[col];
+      if (cfg.badgeCol === col && cfg.badgeMap) {
+        const cls = cfg.badgeMap[val] || 'info';
+        return `<td><span class="badge badge-${cls}">${val}</span></td>`;
+      }
+      if (cfg.priceCol === col && typeof val === 'number') {
+        return `<td class="price-cell">${val.toLocaleString('ru')} ₽</td>`;
+      }
+      if (col === 'quantity') {
+        const cls = val === 0 ? 'qty-low' : val < 10 ? 'qty-mid' : 'qty-ok';
+        return `<td class="${cls}">${val}</td>`;
+      }
+      if (col === 'value' && currentSection === 'discounts') {
+        const type = row['type'];
+        return `<td class="price-cell">${val}${type==='процент'?'%':'₽'}</td>`;
+      }
+      return `<td>${val ?? '—'}</td>`;
+    }).join('');
+
+    return `<tr>
+      ${cells}
+      <td><div class="td-actions">
+        <button class="btn-icon" onclick="openEditModal(${row.id})" title="Редактировать"><i class="fa-solid fa-pen-to-square"></i></button>
+        <button class="btn-icon danger" onclick="openDeleteConfirm(${row.id})" title="Удалить"><i class="fa-solid fa-trash"></i></button>
+      </div></td>
+    </tr>`;
+  }).join('')}</tbody>`;
+
+  $('table-container').innerHTML = `<table>${thead}${tbody}</table>`;
+}
+
+function switchSection(sec) {
+  currentSection = sec;
+  document.querySelectorAll('.nav-item').forEach(el => el.classList.toggle('active', el.dataset.sec === sec));
+  $('page-title').textContent = sections[sec].title;
+  $('search-input').value = '';
+  renderStats();
+  renderTable();
+}
+
+function filterTable() {
+  const q = $('search-input').value.toLowerCase();
+  if (!q) { renderTable(); return; }
+  const filtered = db[currentSection].filter(row =>
+    Object.values(row).some(val => String(val).toLowerCase().includes(q))
+  );
+  renderTable(filtered);
+}
+
+// ── CRUD ─────────────────────────────────────────────────
+function openAddModal() {
+  editingId = null;
+  $('modal-title').textContent = 'Добавить — ' + sections[currentSection].title;
+  $('modal-body').innerHTML = sections[currentSection].form();
+  $('form-overlay').classList.add('open');
+}
+
+function openEditModal(id) {
+  editingId = id;
+  const row = db[currentSection].find(r => r.id === id);
+  if (!row) return;
+  $('modal-title').textContent = 'Редактировать запись';
+  $('modal-body').innerHTML = sections[currentSection].form();
+  sections[currentSection].fillForm(row);
+  $('form-overlay').classList.add('open');
+}
+
+function closeModal() { $('form-overlay').classList.remove('open'); }
+
+function submitForm() {
+  const vals = sections[currentSection].getValues();
+  if (editingId !== null) {
+    const idx = db[currentSection].findIndex(r => r.id === editingId);
+    if (idx !== -1) db[currentSection][idx] = { ...db[currentSection][idx], ...vals };
+    showToast('Запись обновлена', 'success');
+  } else {
+    const maxId = db[currentSection].reduce((m,r)=>Math.max(m,r.id),0);
+    db[currentSection].push({ id: maxId+1, ...vals });
+    showToast('Запись добавлена', 'success');
+  }
+  closeModal();
+  renderStats();
+  renderTable();
+}
+
+function openDeleteConfirm(id) {
+  deletingId = id;
+  const row = db[currentSection].find(r => r.id === id);
+  const label = row
+    ? (row.name || (row.first_name ? row.first_name+' '+row.last_name : row.customer || row.product || `#${id}`))
+    : `#${id}`;
+  $('confirm-body').textContent = `Удалить «${label}»? Это действие нельзя отменить.`;
+  $('confirm-overlay').classList.add('open');
+}
+
+function closeConfirm() { $('confirm-overlay').classList.remove('open'); }
+
+function confirmDelete() {
+  db[currentSection] = db[currentSection].filter(r => r.id !== deletingId);
+  closeConfirm();
+  showToast('Запись удалена');
+  renderStats();
+  renderTable();
+}
+
+// ── Toast ────────────────────────────────────────────────
+function showToast(msg, type='') {
+  const wrap = $('toast-wrap');
+  const el = document.createElement('div');
+  el.className = 'toast' + (type ? ' '+type : '');
+  el.innerHTML = `<i class="fa-solid ${type==='success'?'fa-circle-check':'fa-circle-info'}"></i> ${msg}`;
+  wrap.appendChild(el);
+  setTimeout(() => el.remove(), 2800);
+}
+
+// ── Keyboard shortcuts ───────────────────────────────────
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { closeModal(); closeConfirm(); }
+});
+
+// ── Close modals on overlay click ────────────────────────
+$('form-overlay').addEventListener('click', e => { if (e.target === $('form-overlay')) closeModal(); });
+$('confirm-overlay').addEventListener('click', e => { if (e.target === $('confirm-overlay')) closeConfirm(); });
+
+// ── Util ─────────────────────────────────────────────────
+function pluralize(n, one, two, five) {
+  const mod10 = n % 10, mod100 = n % 100;
+  if (mod100 >= 11 && mod100 <= 19) return five;
+  if (mod10 === 1) return one;
+  if (mod10 >= 2 && mod10 <= 4) return two;
+  return five;
+}
+
+// ── Init ─────────────────────────────────────────────────
+switchSection('products');
+</script>
+</body>
+</html>
